@@ -7,9 +7,11 @@ function fixture(name) {
   return fs.readFileSync(path.join(__dirname, 'fixtures', name));
 }
 
-const SUPER_LARGE_JPEG_BASE64 = '/9j/wfFRBf//BdgC/9p/2P/E4d4=';
+// The synthetic headers below declare 8-bit sample precision so they reach the
+// resolution and memory limit checks instead of failing precision validation.
+const SUPER_LARGE_JPEG_BASE64 = '/9j/wfFRCP//BdgC/9p/2P/E4d4=';
 
-const SUPER_LARGE_RESOLUTION_JPEG_BASE64 = '/9j/wfFR2PDh3g==';
+const SUPER_LARGE_RESOLUTION_JPEG_BASE64 = '/9j/wfFRCPDh3g==';
 
 const SUPER_LARGE_JPEG_BUFFER = Buffer.from(SUPER_LARGE_JPEG_BASE64, 'base64');
 const SUPER_LARGE_RESOLUTION_JPEG_BUFFER = Buffer.from(SUPER_LARGE_RESOLUTION_JPEG_BASE64, 'base64');
@@ -313,4 +315,13 @@ it('limits memory exposure', function () {
 it('errors out invalid sampling factors', function () {
   expect(() => jpeg.decode(Buffer.from('/9j/wfFR2AD/UdgA/9r/3g==', 'base64')).toThrow(
     'Invalid sampling factor, expected values above 0'))
+});
+
+// See https://github.com/jpeg-js/jpeg-js/issues/119
+it('errors out unsupported sample precision', function () {
+  var jpegData = fixture('testorig12.jpg');
+  expect(() => jpeg.decode(jpegData)).toThrow(
+    'Unsupported JPEG sample precision: 12 (only 8-bit is supported)');
+  expect(() => jpeg.decode(jpegData, {tolerantDecoding: false})).toThrow(
+    'Unsupported JPEG sample precision: 12 (only 8-bit is supported)');
 });
