@@ -150,6 +150,28 @@ it('decodes a progressive JPEG', function () {
   expect(rawImageData.data).toEqual(expected);
 });
 
+it('limits scans per image, including progressive scans', function () {
+  var progressive = fixture('skater-progressive.jpg'); // 10 scans
+  expect(() => jpeg.decode(progressive, {maxScans: 9})).toThrow('maxScans limit exceeded');
+
+  var expected = jpeg.decode(fixture('skater.jpg'), {maxScans: 1});
+  var actual = jpeg.decode(progressive, {maxScans: 10, tolerantDecoding: false});
+  expect(actual.data).toEqual(expected.data);
+});
+
+it('counts scans independently of restart intervals', function () {
+  var jpegData = fixture('redbox-with-rst.jpg');
+  expect(() => jpeg.decode(jpegData, {maxScans: 0})).toThrow('maxScans limit exceeded');
+  expect(() => jpeg.decode(jpegData, {maxScans: 1, useTArray: true})).not.toThrow();
+});
+
+it('rejects invalid scan limits', function () {
+  var jpegData = fixture('skater.jpg');
+  for (var maxScans of [-1, 1.5, NaN, Infinity, '1']) {
+    expect(() => jpeg.decode(jpegData, {maxScans})).toThrow('maxScans must be a non-negative safe integer');
+  }
+});
+
 it('decodes a progressive JPEG the same as non-progressive', function () {
   var jpegData = fixture('skater.jpg');
   var rawImageData = jpeg.decode(jpegData);
