@@ -21,6 +21,7 @@ export declare function decode(
     tolerantDecoding?: boolean;
     maxResolutionInMP?: number;
     maxMemoryUsageInMB?: number;
+    maxScans?: number;
   },
 ): UintArrRet & {comments?: string[]};
 export declare function decode(
@@ -32,5 +33,6 @@ export declare function decode(
     tolerantDecoding?: boolean;
     maxResolutionInMP?: number;
     maxMemoryUsageInMB?: number;
+    maxScans?: number;
   },
 ): BufferRet & {comments?: string[]};
