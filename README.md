@@ -57,6 +57,7 @@ console.log(rawImageData);
 | `tolerantDecoding`   | Be more tolerant when encountering technically invalid JPEGs.                                                                                                                                     | `true`      |
 | `maxResolutionInMP`  | The maximum resolution image that `jpeg-js` should attempt to decode in megapixels. Images larger than this resolution will throw an error instead of decoding.                                   | `100`       |
 | `maxMemoryUsageInMB` | The (approximate) maximum memory that `jpeg-js` should allocate while attempting to decode the image in mebibyte. Images requiring more memory than this will throw an error instead of decoding. | `512`       |
+| `maxScans`           | Maximum number of scans per image. Progressive JPEGs typically use multiple scans. Set a non-negative integer to stop before decoding a scan beyond this limit.                                   | Unlimited   |
 
 ### Encoding JPEGs
 
